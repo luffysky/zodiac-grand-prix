@@ -1,0 +1,43 @@
+name: Recover Zodiac V0.12
+on:
+  workflow_dispatch:
+    inputs:
+      publish_public_source:
+        description: 'I authorize publishing the recovered source in this PUBLIC repository.'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: zodiac-v012-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/main' && inputs.publish_public_source
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check pristine target and recovery logic
+        run: |
+          set -euo pipefail
+          test ! -e src
+          python3 recovery/recover.py --self-test
+      - name: Download exact source from Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: python3 recovery/recover.py fetch "$RUNNER_TEMP/zodiac-source"
+      - name: Verify all 60 files and screen for credentials
+        run: python3 recovery/recover.py verify "$RUNNER_TEMP/zodiac-source"
+      - name: Commit verified source without executing it
+        run: |
+          set -euo pipefail
+          test ! -e src
+          mv "$RUNNER_TEMP/zodiac-source" src
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- src recovery-report.json
+          git commit -m "recover: restore exact Vercel V0.12 source (60 verified files)"
+          git push origin HEAD:main
+          printf '### Recovery complete\n60/60 original deployment files verified and committed. No deployment or recovered code execution performed.\n' >> "$GITHUB_STEP_SUMMARY"
