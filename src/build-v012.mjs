@@ -1,4 +1,4 @@
-import fs from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import {zipSync} from 'fflate';
+import fs from 'node:fs/promises';import {fingerprintFrontend} from './fingerprint-frontend.mjs';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import {zipSync} from 'fflate';
 import {admissionTests,serviceQA} from './qa-admission.mjs';import {workerQA} from './qa-worker.mjs';import {validPublicOrigin} from './room-service.js';
 for(let f of ['admission.js','worker.mjs','room-service.js','online-client.js','app.js'])execFileSync(process.execPath,['--check',f],{stdio:'inherit'});
 execFileSync(process.execPath,['qa-render-start.mjs'],{stdio:'inherit'});
@@ -14,3 +14,4 @@ await fs.mkdir('dist/realtime-deploy',{recursive:true});for(let f of release)awa
 await fs.writeFile('dist/realtime-deploy/manifest.json',JSON.stringify(release.map(({path,sha256})=>({path,sha256})),null,2));
 await fs.writeFile('dist/zodiac-worker.zip',zipSync(Object.fromEntries(release.map(x=>[x.path,new TextEncoder().encode(x.content)])),{level:6}));
 let report=JSON.parse(await fs.readFile('dist/qa.json','utf8'));report.version='0.12.0-public-room-gateway';report.tests.push(...admissionTests);report.worker=worker;report.publicRoomConfigured=!!endpoint;report.scope={...report.scope,online:'local Cloudflare workerd and TCP WebSocket verified; owner-enabled public endpoint only; persistent admission limits, no raw IP persistence, shareable invite; actual Cloudflare hosted deployment and cross-device play pending if endpoint unset; guest rooms not ranked'};await fs.writeFile('dist/qa.json',JSON.stringify(report,null,2));console.log('V0.12 '+report.tests.length+' tests; '+JSON.stringify(worker));
+await fingerprintFrontend();
