@@ -1,5 +1,5 @@
 import {ROOM_CODE,PROTOCOL,endpointURL} from './online-protocol.js';
-export const PUBLIC_GAME='https://zodiac-grand-prix.vercel.app/';
+export const PUBLIC_GAME='https://zodiac-grand-prix.snowrealm.pet/';
 export function validPublicOrigin(raw){if(typeof raw!=='string'||!raw)return null;let u;try{u=new URL(raw)}catch{return null}if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/'||u.port)return null;if(!u.hostname.endsWith('.workers.dev')&&!u.hostname.endsWith('.snowrealm.pet'))return null;return u.origin}
 export function validateService(v){if(v?.schema!==1||v.protocol!==PROTOCOL||v.enabled!==true)return null;let endpoint=validPublicOrigin(v.endpoint);return endpoint?{endpoint,admission:true}:null}
 export function inviteCode(raw){let v=String(raw||'').trim().toUpperCase();return ROOM_CODE.test(v)?v:null}
