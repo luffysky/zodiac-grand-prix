@@ -8,3 +8,9 @@ export function scenerySites(track,quality='medium'){
   sites.push({x:q.x,y,z:q.z,h:q.h,side});
  }return sites
 }
+
+// Both endpoints are main-track positions; never substitute a branch object for either.
+export function railOverlapsBranch(branches,a,b){
+ const x=(a.x+b.x)/2,z=(a.z+b.z)/2;
+ return branches.some(branch=>branch.project(a.x,a.z).d<branch.width+1.2||branch.project(x,z).d<branch.width+1.2);
+}

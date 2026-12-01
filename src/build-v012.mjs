@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {createHash} from 'node:crypto';import {zipSync} from 'fflate';
 import {admissionTests,serviceQA} from './qa-admission.mjs';import {workerQA} from './qa-worker.mjs';import {validPublicOrigin} from './room-service.js';
 for(let f of ['admission.js','worker.mjs','room-service.js','online-client.js','app.js'])execFileSync(process.execPath,['--check',f],{stdio:'inherit'});
+execFileSync(process.execPath,['qa-render-start.mjs'],{stdio:'inherit'});
 await serviceQA();const worker=await workerQA();admissionTests.push({name:'actual local Cloudflare workerd Durable Object two-socket test, admission, synchronized race, forged input and resume',result:'PASS'});
 execFileSync(process.execPath,['build-v011.mjs'],{stdio:'inherit'});await fs.copyFile('room-service.js','dist/room-service.js');
 const raw=process.env.ZODIAC_ROOM_URL||'',endpoint=validPublicOrigin(raw);if(raw&&!endpoint)throw Error('Invalid ZODIAC_ROOM_URL; expected HTTPS workers.dev or snowrealm.pet');

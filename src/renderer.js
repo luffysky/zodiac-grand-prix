@@ -7,7 +7,7 @@ import {SURFACES} from './environment.js';
 import {RaceProps} from './race-props.js';
 import {attachOutfit,removeOutfit} from './outfits.js';
 import {cameraFactor} from './preferences.js';
-import {scenerySites} from './scenery.js';
+import {scenerySites,railOverlapsBranch} from './scenery.js';
 import {SkillEffects,skillPose} from './skill-effects.js';
 import {MECHANISM_TYPES} from './race-mechanisms.js';
 const PI=Math.PI,TAU=PI*2,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -77,7 +77,7 @@ for(const br of tr.branches.filter(b=>b.kind==='bridge')){let begin=br.len*.22,e
 let marks=[],checks=[],lights=[],lamp=[],rails=[],posts=[],trunks=[],tops=[],leaves=[],stones=[],flowers=[],hills=[];
 for(let ss=0;ss<p.len;ss+=4.2){let q=p.at(ss);marks.push([q.x,q.y+.064,q.z,.08,.018,1.6,PI/2-q.h]);
  if(tr.bridges.ranges.some(v=>v.route==='main'&&ss+4.2>=v.from&&ss<=v.to))continue;
- for(let k of [-1,1]){let a=p.at(ss,k*(p.width+.37)),b=p.at(ss+4.2,k*(p.width+.37));if(tr.branches.some(b=>b.project(a.x,a.z).d<b.width+1.2||b.project((a.x+b.x)/2,(a.z+b.z)/2).d<b.width+1.2))continue;
+ for(let k of [-1,1]){let a=p.at(ss,k*(p.width+.37)),b=p.at(ss+4.2,k*(p.width+.37));if(railOverlapsBranch(tr.branches,a,b))continue;
  let d=Math.hypot(a.x-b.x,a.z-b.z);rails.push([(a.x+b.x)/2,(a.y+b.y)/2+.35,(a.z+b.z)/2,.13,.14,Math.hypot(d,b.y-a.y)+.07,PI/2-Math.atan2(b.z-a.z,b.x-a.x),-Math.atan2(b.y-a.y,d)]);posts.push([a.x,a.y+.24,a.z,.15,.48,.15])}}
 for(let ss=5;ss<p.len;ss+=12){let q=p.at(ss,p.width+1.3);if(tr.branches.some(b=>b.project(q.x,q.z).d<b.width+1.5))continue;lamp.push([q.x,q.y+1.2,q.z,.09,2.4,.09]);lights.push([q.x,q.y+2.4,q.z,.27,.33,.27])}
 this.inst(GEOS.box,0xfff2d1,marks);this.inst(GEOS.box,t.wall,rails);this.inst(GEOS.box,accent,posts);this.inst(GEOS.cyl,0x745b53,lamp);this.inst(GEOS.ball,accent,lights);
