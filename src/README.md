@@ -1,0 +1,2 @@
+# Zodiac V0.12
+Public room client discovers the owner-configured endpoint automatically, checks release/health, and uses shareable room invitations. No player endpoint entry in normal mode; developer mode and local Node service retained. See DEPLOY-ZODIAC.md for isolated Cloudflare deployment. npm run build executes previous tests plus admission and local workerd dual-socket tests. Cloudflare production service remains disabled until deployment/health and owner quota verification. Existing offline game, career, clothes and physics preserved.

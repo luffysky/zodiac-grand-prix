@@ -1,0 +1,6 @@
+import fs from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {v010Tests,outfitChecks,verifyOutfits} from './qa-v010.mjs';
+for(let f of ['preferences.js','outfits.js','wardrobe-preview.js','scenery.js'])execFileSync(process.execPath,['--check',f],{stdio:'inherit'});
+execFileSync(process.execPath,['build-v09.mjs'],{stdio:'inherit'});
+for(let f of ['preferences.js','outfits.js','wardrobe-preview.js','scenery.js'])await fs.copyFile(f,'dist/'+f);
+await verifyOutfits();
+let report=JSON.parse(await fs.readFile('dist/qa.json','utf8'));report.version='0.10.0-wardrobe-settings';report.tests.push(...v010Tests);report.outfitChecks=outfitChecks;report.scope={...report.scope,wardrobe:'48 free selections: 12 native and 36 bone-mounted procedural accessory sets, actual GLB rig binding tested. Not production sculpted full-body outfits or paid entitlements.',settings:'local preferences, mirrored touch layout, joystick size, camera distance, camera shake and reduced particles; no cloud sync',scenery:'instanced theme decorations placed outside drivable corridors, visual only'};await fs.writeFile('dist/qa.json',JSON.stringify(report,null,2));console.log('V0.10 '+report.tests.length+' tests, '+outfitChecks.length+' outfit cases');

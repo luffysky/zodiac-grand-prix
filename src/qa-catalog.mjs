@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import fs from 'node:fs/promises';import path from 'node:path';import {CharacterCatalog,validateCatalog,sha256} from './catalog.js';
+export async function catalogQA(raw){
+ const checks=[],ok=name=>checks.push({name,result:'PASS'});assert.equal(validateCatalog(raw).size,12);
+ for(const entry of raw.characters){const b=await fs.readFile(path.join('dist',entry.path));assert.equal(b.length,entry.bytes);assert.equal(await sha256(b),entry.sha256)}
+ ok('published registry: 12 actual GLB modules, SHA-256 and animation contract');
+ const calls=new Map(),fetcher=async u=>{const p=new URL(u).pathname.slice(1);calls.set(p,(calls.get(p)||0)+1);const b=await fs.readFile(path.join('dist',p));return new Response(b,{headers:{'Content-Length':String(b.length)}})};
+ const c=new CharacterCatalog({baseURL:'https://game.test/',fetcher});let [a,b]=await Promise.all([c.model(0),c.model(0)]);assert.equal(a,b);assert.equal(calls.get(a.entry.path),1);assert.equal(calls.get('assets/catalog.json'),1);
+ let second=await c.model(3);assert.equal(second.entry.characterId,'SR-Z04');assert.equal(calls.get(second.entry.path),1);assert.equal(await c.model(0),a);assert.equal(calls.get(a.entry.path),1);ok('selection auto-load, concurrent deduplication and cache reuse');
+ let mutated=structuredClone(raw);mutated.characters[0].path='https://untrusted.example/other.glb';assert.throws(()=>validateCatalog(mutated));mutated=structuredClone(raw);mutated.characters[1].slot=0;assert.throws(()=>validateCatalog(mutated));let tampered=new CharacterCatalog({baseURL:'https://game.test/',fetcher:async u=>{if(String(u).endsWith('catalog.json'))return new Response(JSON.stringify(raw));let bytes=await fs.readFile(path.join('dist',new URL(u).pathname.slice(1)));bytes[20]^=1;return new Response(bytes)}});await assert.rejects(()=>tampered.model(0),/完整性驗證失敗/);ok('reject external URL, duplicate role and tampered GLB');
+ const html=await fs.readFile('dist/index.html','utf8'),app=await fs.readFile('dist/app.js','utf8');assert.match(html,/id="developerAssets" class="assetImport hidden"/);assert.match(html,/網站自動載入/);assert.match(app,/loadSelectedModule\(id\)/);assert.match(app,/devMode\?localModels:new Map\(\),catalog/);ok('ordinary player uses direct published modules; ZIP override developer-only');return checks
+}

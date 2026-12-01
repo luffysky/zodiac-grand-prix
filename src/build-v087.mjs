@@ -1,0 +1,5 @@
+import fs from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {v087Tests,mechanismRuns} from './qa-v087.mjs';
+for(const f of ['skill-effects.js','race-sound.js','race-mechanisms.js'])execFileSync(process.execPath,['--check',f],{stdio:'inherit'});
+execFileSync(process.execPath,['build-v086.mjs'],{stdio:'inherit'});
+for(const f of ['skill-effects.js','race-sound.js','race-mechanisms.js'])await fs.copyFile(f,'dist/'+f);
+let report=JSON.parse(await fs.readFile('dist/qa.json','utf8'));report.version='0.8.7-skill-showcase';report.tests.push(...v087Tests);report.mechanismRuns=mechanismRuns;report.scope={...report.scope,presentation:'12 distinct procedural pose overlays and mesh effects, synthesized skill cues and footsteps; not new professionally authored GLB animation clips',mechanisms:'lane-specific spring and gas recharge, once per lap; actual simulation, all species; device rendering/audio not certified'};await fs.writeFile('dist/qa.json',JSON.stringify(report,null,2));console.log('V0.8.7 '+report.tests.length+' tests; '+mechanismRuns.length+' mechanism activation cases');

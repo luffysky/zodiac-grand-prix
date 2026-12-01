@@ -1,0 +1,3 @@
+import fs from 'node:fs/promises';import {execFileSync} from 'node:child_process';import {v086Tests} from './qa-v086.mjs';
+execFileSync(process.execPath,['--check','race-props.js'],{stdio:'inherit'});execFileSync(process.execPath,['build-v085.mjs'],{stdio:'inherit'});await fs.copyFile('race-props.js','dist/race-props.js');
+let report=JSON.parse(await fs.readFile('dist/qa.json','utf8'));report.version='0.8.6-props-feedback';report.tests.push(...v086Tests);report.scope={...report.scope,props:'seven procedural instanced prop types, hit feedback, route-ground traps, gate warning and compact HUD. Actual GPU/device validation pending.'};await fs.writeFile('dist/qa.json',JSON.stringify(report,null,2));console.log('V0.8.6 tests '+report.tests.length);

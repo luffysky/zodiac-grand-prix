@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {Race,projectileRunnerHit} from './simulation.js';
+import {parseRelease,modelInfo} from './asset-pack.js';
+import {zipSync,strToU8} from 'fflate';
+import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+export const extra=[];
+function test(name,fn){fn();extra.push({name,result:'PASS'})}
+test('all 36 species/track training entrances start near the relevant zone, preserve 4 racers and correct item',()=>{for(let track=0;track<3;track++)for(let selected=0;selected<12;selected++){let r=new Race({track,selected,mode:'practice',practiceZone:true,practiceItem:3,laps:5});assert.equal(r.racers.length,4);assert.equal(r.laps,1);assert.equal(r.player.item,3);assert(r.track.zones[selected].s-r.player.s>r.track.zones[selected].approach);let ok=false;for(let i=0;i<60*12;i++){r.step({[selected]:{steer:0,throttle:true}});if(r.skillAvailability(r.player).ready){ok=true;break}}assert(ok,'training prompt never opens '+track+':'+selected)}})
+test('continuous projectile catches an opponent between steps, rejects vertical miss',()=>{let r=new Race({mode:'practice'}),a=r.racers[1];a.x=0;a.z=0;a.y=0;assert(projectileRunnerHit({x:-8,z:0,y:.5},{x:8,z:0,y:.5},a));assert.equal(projectileRunnerHit({x:-8,z:0,y:4},{x:8,z:0,y:4},a),null);assert.equal(projectileRunnerHit({x:-8,z:5,y:.5},{x:8,z:5,y:.5},a),null)});
+export async function packQA(){const b=await fs.readFile('dist/assets/models/SR-Z01.glb'),sha=createHash('sha256').update(b).digest('hex'),p='assets/SR-Z01/v1/lili.glb',entry={assetId:'SR-Z01',version:1,project:'SnowRealm 共用',type:'character',kind:'model',path:p,sha256:sha,bytes:b.length,source:'QA prototype',license:'QA only',status:'approved',review:{rights:true,visual:true,runtime:true,owner:true}},manifest={schema:'snowrealm.asset-manifest/1',release:true,assets:[entry]};
+const pack=m=>zipSync({'manifest.json':strToU8(JSON.stringify(m)),[p]:new Uint8Array(b)},{level:1});const items=await parseRelease(pack(manifest));assert.equal(items.length,1);assert.equal(items[0].id,0);assert.equal(items[0].hash,sha);assert(modelInfo(new Uint8Array(b),0).triangles>0);await assert.rejects(()=>parseRelease(pack({...manifest,release:false})));await assert.rejects(()=>parseRelease(pack({...manifest,assets:[{...entry,sha256:'0'.repeat(64)}]})));await assert.rejects(()=>parseRelease(pack({...manifest,assets:[{...entry,status:'draft'}]})));return{name:'shared asset ZIP: real GLB, digest, required animations; reject draft/tamper',result:'PASS'};}
