@@ -90,3 +90,11 @@
 @media(max-width:760px){.onlineGrid{grid-template-columns:1fr}.netHud{font-size:9px;padding:4px}.lobbyTabs{display:flex;overflow-x:auto}.lobbyTabs button{flex:1 0 80px}}
 
 #roomDeveloper{padding:9px;border:1px dashed #657890;border-radius:9px}#roomDeveloper summary{cursor:pointer;font-size:12px;color:#b8cde6}#roomDeveloper input{margin:6px 0}#roomMessage{overflow-wrap:anywhere}#roomDeployNote{line-height:1.65}#roomCreate:disabled,#roomJoin:disabled{opacity:.48}
+
+/* Alternative thumb controls: same input protocol and mirrored layout. */
+.directionPad{display:none;grid-template-columns:repeat(2,minmax(44px,1fr));gap:5px;width:100%;pointer-events:auto}
+#game[data-steering=buttons] .joystick{display:none}
+#game[data-steering=buttons] .directionPad{display:grid}
+#game[data-steering=buttons] .stickHint{display:none}
+#game .directionPad button{width:100%;min-width:0;height:clamp(44px,12vmin,62px);font-size:22px;touch-action:none;pointer-events:auto}
+#game[data-steering=floating] .joystick{border-style:dashed}
