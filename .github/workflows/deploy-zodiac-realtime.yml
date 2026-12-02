@@ -1,0 +1,55 @@
+name: Deploy Zodiac Realtime (Cloudflare)
+on:
+  workflow_dispatch:
+    inputs:
+      enable_guest_beta:
+        description: 'I reviewed Cloudflare quotas and authorize enabling public guest rooms.'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: zodiac-cloudflare-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.enable_guest_beta
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - run: node test-worker.mjs
+      - run: node qa-public-smoke.mjs --self-test
+      - name: Deploy isolated room Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Cloudflare credentials are not configured"
+            exit 1
+          fi
+          npm run deploy:rooms | tee "$RUNNER_TEMP/zodiac-deploy.log"
+      - name: Verify both game origins and report endpoint
+        run: |
+          set -euo pipefail
+          endpoint=$(grep -Eo 'https://snowrealm-zodiac-realtime\.[a-zA-Z0-9-]+\.workers\.dev' "$RUNNER_TEMP/zodiac-deploy.log" | head -n 1 || true)
+          [[ -n "$endpoint" ]] || { echo "::error::No verified endpoint"; exit 1; }
+          for origin in https://zodiac-grand-prix.snowrealm.pet https://zodiac-grand-prix.vercel.app; do
+            headers="$RUNNER_TEMP/zodiac-health.headers"
+            health=$(curl --fail --silent --show-error --retry 3 --max-time 15 -D "$headers" -H "Origin: $origin" "$endpoint/healthz")
+            HEALTH="$health" node --input-type=module -e 'const h=JSON.parse(process.env.HEALTH);if(h.ok!==true||h.protocol!==1||h.release!=="0.12.0"||h.accepting!==true||h.admission!==true)throw Error("Unexpected health")'
+            tr -d '\r' < "$headers" | grep -iFx "access-control-allow-origin: $origin" >/dev/null
+          done
+          printf '### Zodiac guest room service\n\n%s\n\nBoth production origins passed health checks. Set this exact URL as ZODIAC_ROOM_URL in Vercel and redeploy. Real cross-network gameplay still needs verification.\n' "$endpoint" >> "$GITHUB_STEP_SUMMARY"

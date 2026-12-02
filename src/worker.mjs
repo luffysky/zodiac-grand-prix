@@ -2,8 +2,8 @@
 import {OnlineRoom} from './online-room.js';
 import {ROOM_CODE,PROTOCOL,secret} from './online-protocol.js';
 import {LIMITS,freshAdmission,admit,hashAddress} from './admission.js';
-const RELEASE='0.12.0',PROD='https://zodiac-grand-prix.vercel.app';
-function originAllowed(req,env){return new Set([PROD,...(env.ROOM_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean)]).has(req.headers.get('Origin'))}
+const RELEASE='0.12.0',PROD=['https://zodiac-grand-prix.snowrealm.pet','https://zodiac-grand-prix.vercel.app'];
+function originAllowed(req,env){return new Set([...PROD,...(env.ROOM_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean)]).has(req.headers.get('Origin'))}
 const enabled=env=>env.ROOMS_ENABLED==='true';
 const reply=(status,code)=>new Response(JSON.stringify({code}),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
 export default {async fetch(req,env){
