@@ -1,6 +1,6 @@
 // Local-only settings, separate from career and Games identity.
 export const PREF_KEY='snowrealm.zodiac.preferences.v1';
-export const DEFAULT_SETTINGS=Object.freeze({quality:'medium',assist:true,avoidance:true,autoRun:false,sound:true,showColliders:false,stick:'normal',controlMode:'floating',hand:'left',camera:'standard',shake:true,reduceFx:false,adaptiveQuality:true});
+export const DEFAULT_SETTINGS=Object.freeze({quality:'medium',assist:true,avoidance:true,autoRun:false,sound:true,showColliders:false,stick:'normal',controlMode:'floating',hand:'left',camera:'standard',shake:true,reduceFx:false,adaptiveQuality:true,compactHud:true});
 export const DEFAULT_PREFS=()=>({schema:1,settings:{...DEFAULT_SETTINGS},outfits:Array(12).fill(0)});
 const enums={controlMode:['floating','fixed','buttons'],quality:['low','medium','high'],stick:['compact','normal','large'],hand:['left','right'],camera:['near','standard','far']};
 export function normalizePrefs(raw){let p=DEFAULT_PREFS();if(raw?.schema!==1)return p;for(const [k,v] of Object.entries(DEFAULT_SETTINGS)){let x=raw.settings?.[k];if(typeof v==='boolean'){if(typeof x==='boolean')p.settings[k]=x}else if(enums[k]?.includes(x))p.settings[k]=x}
