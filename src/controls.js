@@ -12,14 +12,14 @@ export function driveInput(stick,keyboard={},autoRun=false){
  const brake=!!keyboard.brake||y>.18;
  return {steer,brake,throttle:!brake&&(autoRun||!!keyboard.throttle||y<-.18)}
 }
-export function bindJoystick(base,knob,{enabled=()=>true,onChange=()=>{}}={}){
- let pointer=null,value={x:0,y:0};const hint=base.querySelector('[data-stick-hint]');
+export function bindJoystick(base,knob,{enabled=()=>true,onChange=()=>{},floating=()=>false}={}){
+ let pointer=null,value={x:0,y:0},anchor=null;const hint=base.querySelector('[data-stick-hint]');
  function draw(x,y){let rect=base.getBoundingClientRect(),radius=Math.min(rect.width,rect.height)*.33;knob.style.transform='translate('+x*radius+'px,'+y*radius+'px)';base.dataset.active=pointer===null?'false':'true';
  if(hint)hint.textContent=y<-.18?'跑步':y>.18?'煞車／倒退':Math.abs(x)>.06?'轉向':'滑動控制';
  }
- function update(e){const r=base.getBoundingClientRect();value=joystickVector(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,Math.min(r.width,r.height)*.35);draw(value.x,value.y);onChange({...value})}
- function reset(){let old=pointer;pointer=null;value={x:0,y:0};draw(0,0);onChange({...value});if(old!==null)try{if(base.hasPointerCapture(old))base.releasePointerCapture(old)}catch{}}
- base.addEventListener('pointerdown',e=>{if(!enabled()||pointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();pointer=e.pointerId;try{base.setPointerCapture(pointer)}catch{}update(e)});
+ function update(e){const r=base.getBoundingClientRect();value=joystickVector(e.clientX-(anchor?.x??(r.left+r.width/2)),e.clientY-(anchor?.y??(r.top+r.height/2)),Math.min(r.width,r.height)*.35);draw(value.x,value.y);onChange({...value})}
+ function reset(){let old=pointer;pointer=null;anchor=null;value={x:0,y:0};draw(0,0);onChange({...value});if(old!==null)try{if(base.hasPointerCapture(old))base.releasePointerCapture(old)}catch{}}
+ base.addEventListener('pointerdown',e=>{if(!enabled()||pointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;e.preventDefault();pointer=e.pointerId;anchor=floating()?{x:e.clientX,y:e.clientY}:null;try{base.setPointerCapture(pointer)}catch{}update(e)});
  base.addEventListener('pointermove',e=>{if(pointer!==e.pointerId)return;e.preventDefault();update(e)});
  for(const type of ['pointerup','pointercancel','lostpointercapture'])base.addEventListener(type,e=>{if(pointer===e.pointerId)reset()});
  return {read:()=>({...value}),reset,active:()=>pointer!==null};

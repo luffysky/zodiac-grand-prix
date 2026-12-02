@@ -1,8 +1,8 @@
 // Local-only settings, separate from career and Games identity.
 export const PREF_KEY='snowrealm.zodiac.preferences.v1';
-export const DEFAULT_SETTINGS=Object.freeze({quality:'medium',assist:true,avoidance:true,autoRun:false,sound:true,showColliders:false,stick:'normal',hand:'left',camera:'standard',shake:true,reduceFx:false});
+export const DEFAULT_SETTINGS=Object.freeze({quality:'medium',assist:true,avoidance:true,autoRun:false,sound:true,showColliders:false,stick:'normal',hand:'left',steering:'fixed',camera:'standard',shake:true,reduceFx:false});
 export const DEFAULT_PREFS=()=>({schema:1,settings:{...DEFAULT_SETTINGS},outfits:Array(12).fill(0)});
-const enums={quality:['low','medium','high'],stick:['compact','normal','large'],hand:['left','right'],camera:['near','standard','far']};
+const enums={quality:['low','medium','high'],stick:['compact','normal','large'],hand:['left','right'],steering:['fixed','floating','buttons'],camera:['near','standard','far']};
 export function normalizePrefs(raw){let p=DEFAULT_PREFS();if(raw?.schema!==1)return p;for(const [k,v] of Object.entries(DEFAULT_SETTINGS)){let x=raw.settings?.[k];if(typeof v==='boolean'){if(typeof x==='boolean')p.settings[k]=x}else if(enums[k]?.includes(x))p.settings[k]=x}
  for(let i=0;i<12;i++){let o=raw.outfits?.[i];if(Number.isInteger(o)&&o>=0&&o<=3)p.outfits[i]=o}return p}
 export function loadPrefs(storage){try{return {prefs:normalizePrefs(JSON.parse(storage.getItem(PREF_KEY)||'null')),persistent:true}}catch{return {prefs:DEFAULT_PREFS(),persistent:false}}}
