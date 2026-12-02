@@ -11,7 +11,7 @@ export async function fingerprintFrontend(dir='dist'){
  const mapping=new Map(names.map(n=>[n,n.replace(/\.(js|css)$/,'-'+id+'.$1')]));
  const rewrite=s=>s.replace(/(['"])\.\/([a-zA-Z0-9_-]+\.(?:js|css))\1/g,(all,q,n)=>mapping.has(n)?q+'./'+mapping.get(n)+q:all);
  for(const n of names)await fs.writeFile(path.join(dir,mapping.get(n)),rewrite(sources.get(n)));
- let html=rewrite(sources.get('index.html')).replace('<html lang="zh-Hant">','<html lang="zh-Hant" data-build="'+id+'">').replace('3D ALPHA 0.12','3D ALPHA 0.12 · '+id.slice(0,8));
+ let html=rewrite(sources.get('index.html')).replace('<html lang="zh-Hant">','<html lang="zh-Hant" data-build="'+id+'">').replace('3D ALPHA 0.12','3D ALPHA 0.14 · '+id.slice(0,8));
  await fs.writeFile(path.join(dir,'index.html'),html);
  await fs.writeFile(path.join(dir,'build-info.json'),JSON.stringify({build:id,entry:mapping.get('app.js')}));
  console.log('Frontend build '+id+'; '+names.length+' versioned JS/CSS files');
