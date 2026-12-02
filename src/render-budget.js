@@ -13,3 +13,11 @@ export class RenderBudget {
  }
 }
 export function particleBudget(cap,scale,reduced=false){return Math.max(1,Math.min(cap,Math.floor(cap*scale),reduced?180:cap))}
+
+// Partition only decorative instances; geometry and gameplay colliders stay unchanged.
+export function spatialBatches(instances,cell=32){
+ const buckets=new Map();
+ for(const a of instances){const key=Math.floor(a[0]/cell)+','+Math.floor(a[2]/cell);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(a)}
+ return [...buckets.values()];
+}
+export function animationInterval(distance,scale,player=false){return player||distance<24?0:distance<45&&scale>=.8?1/30:1/15}
